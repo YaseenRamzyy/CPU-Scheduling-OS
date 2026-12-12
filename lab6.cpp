@@ -1,11 +1,4 @@
-// lab6.cpp - CPU scheduling simulator
-//
-// Policies: 1 FCFS | 2-q RR | 3 SPN | 4 SRT | 5 HRRN | 6 FB-1 | 7 FB-2i | 8-q Aging
-//
-// MAIN IDEA
-// Every policy is simulated one time unit ("tick") at a time. A policy fills
-// the array  run[]  where  run[t] = index of the process on the CPU during
-// tick t  (or -1 if the CPU is idle). Printing (trace / stats) only reads run[].
+// Policies: 1 FCFS,2-q RR,3 SPN,4 SRT,5 HRRN,6 FB-1,7 FB-2i,8-q Aging
 
 #include <iostream>
 #include <string>
@@ -17,22 +10,19 @@ using namespace std;
 
 const int MAX_TICKS = 1000;      // upper limit on the simulation length
 
-// ---------------- Global data (filled by main) ----------------
-int n;                           // number of processes
-int lastTime;                    // last instant to show
-int horizon;                     // number of ticks we simulate
-char name[100];                  // name[i]    : process name
-int arrival[100];                // arrival[i] : arrival time
-int service[100];                // service[i] : service time (policies 1-7)
-int priority[100];               // priority[i]: initial priority (policy 8)
-int run[MAX_TICKS];              // run[t]     : process running at tick t, -1 = idle
+//Global data (filled by main)
+int n;// number of processes
+int lastTime; // last instant to show
+int horizon;  // number of ticks we simulate
+char name[100];  // name[i]    : process name
+int arrival[100]; // arrival[i] : arrival time
+int service[100]; // service[i] : service time (policies 1-7)
+int priority[100];// priority[i]: initial priority (policy 8)
+int run[MAX_TICKS];// run[t]     : process running at tick t, -1 = idle
 
-// =====================================================================
-// 1) FCFS, SPN, HRRN  (non-preemptive: a process runs until it finishes)
-// =====================================================================
-
-// Among processes that arrived and are not finished, choose the best one.
-// Ties go to the process that comes first in the input (lowest index).
+// 1) FCFS, SPN, HRRN  (non preemptive: a process runs until it finishes)
+// Among processes that arrived and are not finished, choose the best one
+// Ties go to the process that comes first in the input (lowest index)
 int pickBest(int policy, int t, int remaining[]) {
     int best = -1;
     double bestScore = 0;
@@ -69,9 +59,7 @@ void simulateNonPreemptive(int policy) {
     }
 }
 
-// =====================================================================
 // 2) SRT (preemptive: always run the smallest remaining time)
-// =====================================================================
 void simulateSRT() {
     int remaining[100];
     for (int i = 0; i < n; i++) remaining[i] = service[i];
@@ -91,16 +79,15 @@ void simulateSRT() {
     }
 }
 
-// =====================================================================
+
 // 3) RR, FB-1, FB-2i (queues)
 //    RR   : one queue, quantum q
 //    FB-1 : several queues (levels), quantum 1 at every level
 //    FB-2i: several queues, quantum 2^level (1, 2, 4, ...)
-//    New processes always start in level 0.
+//    New processes always start in level 0
 //    A process that used its whole quantum goes down one level (FB only,
-//    and only if somebody else is waiting) and joins the back of that queue.
-//    A process arriving at the same moment as a preemption is queued FIRST.
-// =====================================================================
+//    and only if somebody else is waiting) and joins the back of that queue
+//    A process arriving at the same moment as a preemption is queued FIRST
 const int MAX_LEVELS = 20;
 
 // Quantum of a given level
@@ -141,14 +128,14 @@ void simulateQueues(int policy, int q) {
             }
         }
 
-        // Run it for one tick
+        //Run it for one tick
         run[t] = current;
         if (current != -1) {
             remaining[current]--;
             used++;
         }
 
-        // Processes arriving at t+1 are queued BEFORE the preempted process
+        // Processes arriving at t+1 are queued before the preempted process
         addArrivals(levels, t + 1);
 
         if (current == -1) continue;
@@ -170,15 +157,13 @@ void simulateQueues(int policy, int q) {
     }
 }
 
-// =====================================================================
 // 4) Aging
 //    The scheduler is called every q ticks. Each call:
 //      a) the current process gets its INITIAL priority back
 //      b) every READY process (not the current one) gets priority + 1
 //      c) the highest priority runs; on a tie, the process that has been
 //         in the ready list the longest wins
-//    The process that was running goes to the back of the ready list.
-// =====================================================================
+//    The process that was running goes to the back of the ready list
 void simulateAging(int q) {
     int prio[100];
     for (int i = 0; i < n; i++) prio[i] = priority[i];
@@ -219,9 +204,7 @@ void simulateAging(int q) {
     }
 }
 
-// =====================================================================
 // Output
-// =====================================================================
 
 // Name of a policy as printed in the output
 string policyName(int policy, int q) {
@@ -318,9 +301,7 @@ void printStats(string title, bool isAging) {
     printf("%5.2f|\n", meanNorm);
 }
 
-// =====================================================================
 // main: read the input, run every requested policy, print the result
-// =====================================================================
 int main() {
     string mode, policyList;
     cin >> mode >> policyList >> lastTime >> n;
