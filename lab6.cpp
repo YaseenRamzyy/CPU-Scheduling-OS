@@ -43,6 +43,7 @@ int pickBest(int policy, int t, int remaining[]) {
     return best;
 }
 
+// el func de bt simulate el polices eli fel awel
 void simulateNonPreemptive(int policy) {
     int remaining[100];
     for (int i = 0; i < n; i++) remaining[i] = service[i];
@@ -79,7 +80,7 @@ void simulateSRT() {
     }
 }
 
-
+// hena da shar7 lel queues policies
 // 3) RR, FB-1, FB-2i (queues)
 //   RR   : one queue, quantum q
 //   FB-1 : several queues (levels), quantum 1 at every level
@@ -90,19 +91,20 @@ void simulateSRT() {
 //    A process arriving at the same moment as a preemption is queued FIRST
 const int MAX_LEVELS = 20;
 
-// Quantum of a given level
+// helper fun eli bt7sb el quantum lel polices eli me7taga
 int quantumOf(int policy, int q, int level) {
     if (policy == 2) return q;          // RR
     if (policy == 6) return 1;          // FB-1
     return 1 << level;                  // FB-2i : 2^level
 }
 
-// Put in queue 0 every process that arrives exactly at time t
+// hena e7na b n Put in queue 0 every process that arrives exactly at time t
 void addArrivals(queue<int> levels[], int t) {
     for (int i = 0; i < n; i++)
         if (arrival[i] == t) levels[0].push(i);
 }
 
+// hena bn simulate b2a el polices
 void simulateQueues(int policy, int q) {
     int numLevels = (policy == 2) ? 1 : MAX_LEVELS;
     queue<int> levels[MAX_LEVELS];
@@ -157,6 +159,7 @@ void simulateQueues(int policy, int q) {
     }
 }
 
+// shar7 el aging ploicy 3l4an msh mawgood
 // 4) Aging
 //    The scheduler is called every q ticks. Each call:
 //      a) the current process gets its INITIAL priority back
@@ -220,7 +223,7 @@ string policyName(int policy, int q) {
 
 // finish[i] = (last tick where process i ran) + 1
 // finished[i] = true if process i received all its service time
-void computeFinish(int finish[], bool finished[], bool isAging) {
+void calculateFinish(int finish[], bool finished[], bool isAging) {
     int received[100];
     for (int i = 0; i < n; i++) { finish[i] = 0; received[i] = 0; }
     for (int t = 0; t < horizon; t++) {
@@ -233,11 +236,11 @@ void computeFinish(int finish[], bool finished[], bool isAging) {
         finished[i] = (!isAging && received[i] >= service[i]);
 }
 
-// Timeline:  *  running   .  waiting   (space)  not arrived yet / finished
+// fun lel output bardo: Timeline:  *  running   .  waiting   (space)  not arrived yet / finished
 void printTrace(string title, bool isAging) {
     int finish[100];
     bool finished[100];
-    computeFinish(finish, finished, isAging);
+    calculateFinish(finish, finished, isAging);
 
     // Header line and dashed line
     printf("%-6s", title.c_str());
@@ -262,11 +265,11 @@ void printTrace(string title, bool isAging) {
     printf("%s\n", dashes.c_str());
 }
 
-// Statistics table (like Table 9.5 of the textbook)
+// fun lel output Statistics table (zy Table 9.5 of the textbook)
 void printStats(string title, bool isAging) {
     int finish[100];
     bool finished[100];
-    computeFinish(finish, finished, isAging);
+    calculateFinish(finish, finished, isAging);
 
     int turnaround[100];
     double normTurn[100];
@@ -301,7 +304,7 @@ void printStats(string title, bool isAging) {
     printf("%5.2f|\n", meanNorm);
 }
 
-// main: read the input, run every requested policy, print the result
+// hena b2a el main func: read the input, run every requested policy, print the result
 int main() {
     string mode, policyList;
     cin >> mode >> policyList >> lastTime >> n;
