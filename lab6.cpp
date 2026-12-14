@@ -8,17 +8,17 @@
 #include <cstdlib>
 using namespace std;
 
-const int MAX_TICKS = 1000;      // upper limit on the simulation length
+const int MAX_TICKS = 1000;      // dah el upper limit on the simulation length
 
 //Global data (filled by main)
 int n;// number of processes
 int lastTime; // last instant to show
 int horizon;  // number of ticks we simulate
-char name[100];  // name[i]    : process name
+char name[100];  // name[i]   : process name
 int arrival[100]; // arrival[i] : arrival time
 int service[100]; // service[i] : service time (policies 1-7)
 int priority[100];// priority[i]: initial priority (policy 8)
-int run[MAX_TICKS];// run[t]     : process running at tick t, -1 = idle
+int run[MAX_TICKS];// run[t] : process running at tick t, -1 = idle
 
 // 1) FCFS, SPN, HRRN  (non preemptive: a process runs until it finishes)
 // Among processes that arrived and are not finished, choose the best one
@@ -54,22 +54,22 @@ void simulateNonPreemptive(int policy) {
         run[t] = current;
         if (current != -1) {
             remaining[current]--;
-            if (remaining[current] == 0) current = -1;   // finished
+            if (remaining[current] == 0) current = -1;   // yb2a finished
         }
     }
 }
 
 // 2) SRT (preemptive: always run the smallest remaining time)
 void simulateSRT() {
-    int remaining[100];
-    for (int i = 0; i < n; i++) remaining[i] = service[i];
+ int remaining[100];
+  for (int i = 0; i < n; i++) remaining[i] = service[i];
 
     int current = -1;
-    for (int t = 0; t < horizon; t++) {
+     for (int t = 0; t < horizon; t++) {
         // Start with the running process so it wins ties
-        int best = current;
-        if (best != -1 && remaining[best] == 0) best = -1;
-        for (int i = 0; i < n; i++) {
+         int best = current;
+         if (best != -1 && remaining[best] == 0) best = -1;
+         for (int i = 0; i < n; i++) {
             if (arrival[i] > t || remaining[i] == 0) continue;
             if (best == -1 || remaining[i] < remaining[best]) best = i;
         }
@@ -81,11 +81,11 @@ void simulateSRT() {
 
 
 // 3) RR, FB-1, FB-2i (queues)
-//    RR   : one queue, quantum q
-//    FB-1 : several queues (levels), quantum 1 at every level
-//    FB-2i: several queues, quantum 2^level (1, 2, 4, ...)
+//   RR   : one queue, quantum q
+//   FB-1 : several queues (levels), quantum 1 at every level
+//   FB-2i: several queues, quantum 2^level (1, 2, 4, ...)
 //    New processes always start in level 0
-//    A process that used its whole quantum goes down one level (FB only,
+//   A process that used its whole quantum goes down one level (FB only,
 //    and only if somebody else is waiting) and joins the back of that queue
 //    A process arriving at the same moment as a preemption is queued FIRST
 const int MAX_LEVELS = 20;
@@ -109,17 +109,17 @@ void simulateQueues(int policy, int q) {
     int remaining[100];
     for (int i = 0; i < n; i++) remaining[i] = service[i];
 
-    int current = -1;       // process on the CPU (-1 = none)
+    int current = -1;     // process on the CPU (-1 = none)
     int level = 0;          // level the current process was taken from
-    int used = 0;           // ticks the current process has run in this turn
+    int used = 0;        // ticks the current process has run in this turn
 
     addArrivals(levels, 0);
     for (int t = 0; t < horizon; t++) {
-        // If the CPU is free, take the first process of the highest non-empty level
+        // If the CPU is free, hn take the first process of the highest non empty level
         if (current == -1) {
             for (int l = 0; l < numLevels; l++) {
                 if (!levels[l].empty()) {
-                    current = levels[l].front();
+                  current = levels[l].front();
                     levels[l].pop();
                     level = l;
                     used = 0;
@@ -162,19 +162,19 @@ void simulateQueues(int policy, int q) {
 //      a) the current process gets its INITIAL priority back
 //      b) every READY process (not the current one) gets priority + 1
 //      c) the highest priority runs; on a tie, the process that has been
-//         in the ready list the longest wins
+//           in the ready list the longest wins
 //    The process that was running goes to the back of the ready list
 void simulateAging(int q) {
     int prio[100];
     for (int i = 0; i < n; i++) prio[i] = priority[i];
 
-    vector<int> ready;          // ready list, oldest first
+    vector<int> ready;          // 3mlna ready list oldest first
     bool added[100];
     for (int i = 0; i < n; i++) added[i] = false;
 
     int current = -1;
     for (int t = 0; t < horizon; t += q) {
-        // Newly arrived processes join the ready list
+        // the newly arrived processes join the ready list
         for (int i = 0; i < n; i++) {
             if (!added[i] && arrival[i] <= t) {
                 ready.push_back(i);
@@ -208,13 +208,13 @@ void simulateAging(int q) {
 
 // Name of a policy as printed in the output
 string policyName(int policy, int q) {
-    if (policy == 1) return "FCFS";
-    if (policy == 2) return "RR-" + to_string(q);
-    if (policy == 3) return "SPN";
-    if (policy == 4) return "SRT";
-    if (policy == 5) return "HRRN";
-    if (policy == 6) return "FB-1";
-    if (policy == 7) return "FB-2i";
+     if (policy == 1) return "FCFS";
+      if (policy == 2) return "RR-" + to_string(q);
+       if (policy == 3) return "SPN";
+        if (policy == 4) return "SRT";
+        if (policy == 5) return "HRRN";
+      if (policy == 6) return "FB-1";
+      if (policy == 7) return "FB-2i";
     return "Aging";
 }
 
@@ -280,7 +280,7 @@ void printStats(string title, bool isAging) {
     meanTurn /= n;
     meanNorm /= n;
 
-    printf("%s\n", title.c_str());
+   printf("%s\n", title.c_str());
     printf("Process    |");
     for (int i = 0; i < n; i++) printf("  %c  |", name[i]);
     printf("\n");

@@ -1,5 +1,4 @@
 # CPU Scheduling Policies - Lab 6
-================================
 
 Files
 -----
